@@ -1,9 +1,20 @@
 # Secrets & Local Environment
 .env
+.env.*
+!.env.example
 
-# Docker runtime volumes & databases
-n8n_data/
+# n8n_data: ignore secrets, credentials, runtime storage, SQLite DBs & logs by default
+# Ignored here: config (encryptionKey), credentials-export.json, seed_n8n_postgres.sql, database.sqlite*, storage/, *.log
+n8n_data/*
+# Allow non-secret files needed for syncing/installed node definitions
+!n8n_data/nodes/
+n8n_data/nodes/*
+!n8n_data/nodes/package.json
+!n8n_data/sync_workflows.sql
+
+# Docker runtime database volumes & SQL backups (contain credentials/API keys)
 pgdata/
+backups/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
@@ -28,6 +39,6 @@ scripts/archive/*
 # Temporary tool data
 .superpowers/
 
-/scripts
+# Local-only scripts & docs
 /scripts
 /docs

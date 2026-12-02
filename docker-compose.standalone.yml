@@ -54,7 +54,7 @@ services:
       - DB_POSTGRESDB_SCHEMA=public
 
       # Encryption Key (Sacred: preserves decryptable credentials)
-      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-2lP2qdbtMj4aWH2+Pzo/wpTJOVRt3sjG}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
 
       # System Settings
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false
