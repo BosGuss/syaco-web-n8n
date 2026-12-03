@@ -257,7 +257,8 @@ function createCandidateEmbed(row) {
   };
 
   const meta = getPlatformMeta(row.platform);
-  const score = parseInt(row.match_score || 0, 10);
+  let rawScore = parseFloat(row.match_score || 0);
+  const score = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
   let scoreBadge = `📊 ${score}%`;
   if (score >= 90) scoreBadge = `🔥 ${score}% (ความต้องการตรงมาก)`;
   else if (score >= 80) scoreBadge = `🎯 ${score}% (ตรงเป้าหมาย)`;
@@ -1468,7 +1469,7 @@ async function handleCommand(interaction, { pool, client }) {
           const embed = createCandidateEmbed(row);
           const actionRow = createActionButtons(row.id, row.post_url);
           await interaction.followUp({
-            content: `💬 **[Flow 3] [${i + 1}/${backlinkRows.length}] Candidate ID: \`${row.id}\`** | Platform: **${row.platform}** | Score: \`${row.match_score || '-'}\``,
+            content: `💬 **[Flow 3] [${i + 1}/${backlinkRows.length}] Candidate ID: \`${row.id}\`** | Platform: **${row.platform}** | Score: \`${row.match_score != null ? (parseFloat(row.match_score) <= 1 ? Math.round(parseFloat(row.match_score) * 100) + '%' : row.match_score + '%') : '-'}\``,
             embeds: [embed],
             components: [actionRow]
           });
@@ -1811,12 +1812,12 @@ async function handleCommand(interaction, { pool, client }) {
     return await interaction.editReply({ embeds: [embed] });
   }
 
-  // 8. คำสั่ง /help (แสดงคู่มือคำสั่งทั้ง 8)
+  // 9. คำสั่ง /help (แสดงคู่มือคำสั่งทั้ง 9)
   if (commandName === 'help') {
     const embed = new EmbedBuilder()
       .setTitle('📖 คู่มือคำสั่ง Discord Bot (SyaCo Community & Content Stack)')
       .setColor(0x57f287)
-      .setDescription('คำสั่งทั้งหมด 8 คำสั่งหลัก สั้น กระชับ จำง่าย ครบทุกฟังก์ชัน:')
+      .setDescription('คำสั่งทั้งหมด 9 คำสั่งหลัก สั้น กระชับ จำง่าย ครบทุกฟังก์ชัน:')
       .addFields(
         {
           name: '1. `/find [keyword] [platform] [limit]`',
@@ -1827,27 +1828,31 @@ async function handleCommand(interaction, { pool, client }) {
           value: '• ส่งลิงก์กระทู้หรือคำถามจาก Pantip, LinkedIn, Facebook ให้ AI ช่วยวิเคราะห์และร่างคำตอบ'
         },
         {
-          name: '3. `/settings <view | radar | channel | admin | devto>`',
-          value: '• ศูนย์กลางจัดการการตั้งค่าทั้งหมด:\n  - `/settings view`: ดูค่าปัจจุบันทั้งหมด\n  - `/settings radar time:11:00 enabled:true`: ตั้งเวลาเรดาร์ประจำวัน\n  - `/settings channel`: ตั้งห้องนี้เป็นห้องแจ้งเตือน\n  - `/settings admin ids:...`: กำหนดสิทธิ์แอดมิน\n  - `/settings devto`: ตั้งค่า Dev.to API Key & Cookie'
+          name: '3. `/settings <view | radar | flow1 | flow2 | channel | admin | devto>`',
+          value: '• ศูนย์กลางจัดการการตั้งค่าทั้งหมด:\n  - `/settings view`: ดูค่าปัจจุบันทั้งหมด\n  - `/settings radar time:11:00 enabled:true`: ตั้งเวลาเรดาร์ประจำวัน\n  - `/settings flow1 time:10:30 enabled:true`: ตั้งเวลา Flow 1 (Solution Discovery)\n  - `/settings flow2 time:11:30 enabled:true`: ตั้งเวลา Flow 2 (Content Publisher)\n  - `/settings channel`: ตั้งห้องนี้เป็นห้องแจ้งเตือน\n  - `/settings admin ids:...`: กำหนดสิทธิ์แอดมิน\n  - `/settings devto`: ตั้งค่า Dev.to API Key & Cookie'
         },
         {
           name: '4. `/status [view] [limit]`',
           value: '• ดูสถานะงาน:\n  - `overview`: สรุปจำนวนรายการทั้งหมดในระบบ\n  - `pending`: แสดงรายการที่รอรีวิวพร้อมปุ่ม Approve / Edit / Reject (รวมทั้งกระทู้ Flow 3 และบทความ Flow 2)\n  - `posted`: แสดงรายการที่โพสต์สำเร็จพร้อมลิงก์'
         },
         {
-          name: '5. `/drafts [limit]`',
-          value: '• ดูรายการดราฟต์บทความ Flow 2 ที่รอการตรวจสอบ (Pending Review) พร้อมปุ่ม Publish, Edit, Reject'
+          name: '5. `/drafts [limit] [view]`',
+          value: '• ดูรายการดราฟต์บทความ Flow 2 ที่รอการตรวจสอบ (Pending Review, Posted, All) พร้อมปุ่มจัดการ'
         },
         {
           name: '6. `/idea [solution]`',
           value: '• ขอไอเดียโซลูชันใหม่จาก Flow 1 (สามารถเลือกต่อยอดจากโซลูชัน เช่น Smart Inventory & Warehouse หรือเว้นว่างเพื่อให้ AI สุ่มวิเคราะห์)'
         },
         {
-          name: '7. `/health`',
+          name: '7. `/publish`',
+          value: '• สั่งรัน Flow 2 (Content Creator & Publisher) ทันทีเพื่อสร้างและตรวจทานคอนเทนต์'
+        },
+        {
+          name: '8. `/health`',
           value: '• ตรวจสอบความเร็ว Latency และความพร้อมของระบบ (DB, n8n, AI, Bluesky, Dev.to)'
         },
         {
-          name: '8. `/help`',
+          name: '9. `/help`',
           value: '• แสดงคู่มือการใช้งานคำสั่งทั้งหมด'
         }
       )
