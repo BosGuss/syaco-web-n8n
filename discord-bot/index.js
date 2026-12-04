@@ -454,7 +454,7 @@ async function runDailyFlow1Task() {
         const flow1TimeStr = tRows[0]?.value || '10:30';
         await channel.send({
           content: `🌅 **[Daily Trigger] เริ่มต้นค้นหาโอกาสและไอเดียโซลูชันประจำวัน (Flow 1: Solution Discovery) อัตโนมัติ (${flow1TimeStr} น.)**\nระบบกำลังดึงข้อมูลฟีด TechTalkThai & Blognone เพื่อวิเคราะห์ Adjacent Solutions ผ่าน Gemini AI...`
-        }).catch(() => {});
+        }).catch(err => console.error('[Flow1 Daily Notification Error]', err));
       }
     }
 
@@ -512,7 +512,7 @@ async function runDailyFlow2Task() {
         const flow2TimeStr = tRows[0]?.value || '11:30';
         await channel.send({
           content: `✍️ **[Daily Trigger] เริ่มต้นสร้างและตรวจทานคอนเทนต์ประจำวัน (Flow 2: Content Publisher) อัตโนมัติ (${flow2TimeStr} น.)**\nระบบกำลังตรวจสอบโซลูชันที่เสร็จสมบูรณ์ และร่างเนื้อหาบทความ/โซเชียลพร้อมปุ่มอนุมัติเผยแพร่...`
-        }).catch(() => {});
+        }).catch(err => console.error('[Flow2 Daily Notification Error]', err));
       }
     }
 
@@ -810,7 +810,7 @@ client.on('interactionCreate', async (interaction) => {
                     )
                     .setFooter({ text: 'ระบบหยุดการประมวลผลเพื่อความปลอดภัยตามนโยบาย Anti-Spam' })
                     .setTimestamp();
-                  await alertChannel.send({ embeds: [quotaAlertEmbed] }).catch(() => {});
+                  await alertChannel.send({ embeds: [quotaAlertEmbed] }).catch(err => console.error('[Quota Alert Notification Error]', err));
                 }
               }
             } catch (err) {
@@ -1656,7 +1656,7 @@ client.on('interactionCreate', async (interaction) => {
                     )
                     .setFooter({ text: 'ระบบหยุดการประมวลผลเพื่อความปลอดภัยตามนโยบาย Anti-Spam' })
                     .setTimestamp();
-                  await alertChannel.send({ embeds: [quotaAlertEmbed] }).catch(() => {});
+                  await alertChannel.send({ embeds: [quotaAlertEmbed] }).catch(err => console.error('[Quota Alert Notification Error]', err));
                 }
               }
             } catch (err) {
@@ -1989,7 +1989,7 @@ app.post('/notify', async (req, res) => {
         .setFooter({ text: 'SyaCo Community Lead Assistant • กรองกระทู้ขยะ/ไม่เกี่ยวข้องอัตโนมัติ' })
         .setTimestamp();
 
-      await channel.send({ embeds: [skipEmbed] }).catch(() => {});
+      await channel.send({ embeds: [skipEmbed] }).catch(err => console.error('[Flow3 Skipped Notification Error]', err));
       return res.json({ ok: true, type: 'flow3_skipped' });
     }
 
