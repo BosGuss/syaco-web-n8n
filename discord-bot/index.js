@@ -1974,6 +1974,25 @@ app.post('/notify', async (req, res) => {
       return res.json({ ok: true, type: 'flow3_quota_exceeded' });
     }
 
+    // 5. Flow 3: Skipped / Low Lead Fit Alert
+    if (body.type === 'flow3_skipped') {
+      const skipEmbed = new EmbedBuilder()
+        .setTitle('⚠️ [Flow 3] กระทู้ไม่ผ่านเกณฑ์ Lead Fit / คะแนนต่ำกว่าเกณฑ์')
+        .setColor(0xfee75c)
+        .setDescription(`ระบบได้ประเมินกระทู้ดังกล่าวแล้ว แต่พบว่าไม่ผ่านเกณฑ์ B2B Lead Fit หรือมีคะแนนความตรงต่ำกว่า 75% (ถูกบันทึกสถานะเป็น skipped)`)
+        .addFields(
+          { name: 'หัวข้อกระทู้', value: String(body.post_title || '-'), inline: false },
+          { name: 'แพลตฟอร์ม', value: String(body.platform || '-'), inline: true },
+          { name: 'คะแนนความตรง', value: `\`${Math.round(parseFloat(body.match_score || 0) * 100)}%\``, inline: true },
+          { name: 'เหตุผล (Reason)', value: String(body.relevance_reason || body.matched_problem || '-'), inline: false }
+        )
+        .setFooter({ text: 'SyaCo Community Lead Assistant • กรองกระทู้ขยะ/ไม่เกี่ยวข้องอัตโนมัติ' })
+        .setTimestamp();
+
+      await channel.send({ embeds: [skipEmbed] }).catch(() => {});
+      return res.json({ ok: true, type: 'flow3_skipped' });
+    }
+
     // 5. Default: Candidate for Flow 3
     const candidate = body;
     if (!candidate || !candidate.id) {

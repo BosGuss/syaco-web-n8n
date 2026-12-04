@@ -346,6 +346,29 @@
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://discord-bot:3000/notify",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  type: 'flow3_skipped',\n  post_title: $json.post_title,\n  platform: $json.platform,\n  match_score: $json.match_score,\n  relevance_reason: $json.relevance_reason,\n  matched_problem: $json.matched_problem\n} }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "f3-node-notify-skipped",
+      "name": "Notify Discord Skipped",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        640
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "connections": {
@@ -500,6 +523,13 @@
         [
           {
             "node": "Notify Discord Review Card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify Discord Skipped",
             "type": "main",
             "index": 0
           }
