@@ -499,7 +499,7 @@ function buildRadarEmbedsAndMenu(threads, solutionsCovered = []) {
   const liCount = threads.filter(t => t.platform === 'linkedin').length;
 
   const embeds = [];
-  const chunkSize = 10;
+  const chunkSize = 6;
   const totalChunks = Math.ceil(threads.length / chunkSize) || 1;
 
   for (let c = 0; c < totalChunks; c++) {
@@ -530,7 +530,7 @@ function buildRadarEmbedsAndMenu(threads, solutionsCovered = []) {
     const embed = new EmbedBuilder()
       .setTitle(`${titlePrefix} (หน้า ${c + 1}/${totalChunks}) — รวม ${threads.length} รายการ`)
       .setColor(0x5865f2)
-      .setDescription(cut(desc, 3900) || 'ไม่พบรายการ')
+      .setDescription(cut(desc, 2048) || 'ไม่พบรายการ')
       .setFooter({ text: `SyaCo Community Lead Hunter • หน้า ${c + 1}/${totalChunks}` })
       .setTimestamp();
 
@@ -908,19 +908,21 @@ async function handleCommand(interaction, { pool, client }) {
       }
 
       const { embeds, components } = buildRadarEmbedsAndMenu(savedRows, solutionsCovered);
-      if (embeds.length <= 2) {
+      if (embeds.length <= 1) {
         return await interaction.editReply({ embeds, components });
       } else {
-        const half = Math.ceil(embeds.length / 2);
         await interaction.editReply({
-          content: `🌅 **ผลการค้นหากระทู้/เรดาร์ (ส่วนที่ 1/2) — ทั้งหมด ${savedRows.length} รายการ**`,
-          embeds: embeds.slice(0, half)
-        });
-        return await interaction.followUp({
-          content: `(ส่วนที่ 2/2) 👇 **เลือกกระทู้ที่ต้องการให้ AI ช่วยร่างคำตอบจากเมนูด้านล่างได้ทันทีครับ:**`,
-          embeds: embeds.slice(half),
+          content: `🌅 **ผลการค้นหากระทู้/เรดาร์ (ส่วนที่ 1/${embeds.length}) — ทั้งหมด ${savedRows.length} รายการ**`,
+          embeds: [embeds[0]],
           components
         });
+        for (let i = 1; i < embeds.length; i++) {
+          await interaction.followUp({
+            content: `📋 **(ส่วนที่ ${i + 1}/${embeds.length})**`,
+            embeds: [embeds[i]]
+          });
+        }
+        return;
       }
     } catch (err) {
       console.error('[find] Error:', err);

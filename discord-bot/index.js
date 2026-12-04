@@ -671,6 +671,7 @@ client.on('interactionCreate', async (interaction) => {
           const n8nWebhookUrl = process.env.N8N_FLOW3_WEBHOOK_URL || 'http://n8n:5678/webhook/answer-question';
           const dispatched = [];
           const already = [];
+          const successfullyDispatchedCacheIds = [];
 
           for (const val of selectedIds) {
             const cacheId = parseInt(val, 10);
@@ -696,7 +697,39 @@ client.on('interactionCreate', async (interaction) => {
                 already.push(`[${thread.platform.toUpperCase()}] ${thread.post_title.slice(0, 50)}...`);
               } else {
                 dispatched.push(`[${thread.platform.toUpperCase()}] ${thread.post_title.slice(0, 50)}...`);
+                successfullyDispatchedCacheIds.push(cacheId);
               }
+            }
+          }
+
+          if (successfullyDispatchedCacheIds.length > 0 && interaction.message) {
+            try {
+              await pool.query(
+                `DELETE FROM thread_search_cache WHERE id = ANY($1::int[])`,
+                [successfullyDispatchedCacheIds]
+              );
+
+              const { rows: remainingRows } = await pool.query(
+                `SELECT * FROM thread_search_cache ORDER BY id DESC LIMIT 50`
+              );
+
+              if (remainingRows.length > 0) {
+                const { buildRadarEmbedsAndMenu } = require('./commands');
+                const { embeds, components } = buildRadarEmbedsAndMenu(remainingRows, []);
+                await interaction.message.edit({
+                  content: interaction.message.content || '🌅 **[Daily Thread Radar] เรดาร์กระทู้ประจำวัน (อัปเดตรายการที่เหลือ)**',
+                  embeds,
+                  components
+                }).catch(() => {});
+              } else {
+                await interaction.message.edit({
+                  content: '✅ **กระทู้ในเรดาร์ชุดนี้ถูกส่งให้ AI ครบทุกรายการแล้วครับ!**',
+                  embeds: [],
+                  components: []
+                }).catch(() => {});
+              }
+            } catch (updateErr) {
+              console.error('Failed to update message after select menu interaction:', updateErr);
             }
           }
 
