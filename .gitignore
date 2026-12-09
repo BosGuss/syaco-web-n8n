@@ -42,3 +42,4 @@ scripts/archive/*
 # Local-only scripts & docs
 /scripts
 /docs
+*.zip
