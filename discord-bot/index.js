@@ -453,7 +453,7 @@ async function runDailyFlow1Task() {
         const { rows: tRows } = await pool.query("SELECT value FROM bot_settings WHERE key = 'FLOW1_DAILY_TIME'");
         const flow1TimeStr = tRows[0]?.value || '10:30';
         await channel.send({
-          content: `🌅 **[Daily Trigger] เริ่มต้นค้นหาโอกาสและไอเดียโซลูชันประจำวัน (Flow 1: Solution Discovery) อัตโนมัติ (${flow1TimeStr} น.)**\nระบบกำลังดึงข้อมูลฟีด TechTalkThai & Blognone เพื่อวิเคราะห์ Adjacent Solutions ผ่าน Gemini AI...`
+          content: `🌅 **[Daily Trigger] เริ่มต้นค้นหาโอกาสและไอเดียโซลูชันประจำวัน (Flow 1: Solution Discovery) อัตโนมัติ (${flow1TimeStr} น.)**\nระบบกำลังดึงข้อมูลฟีด TechTalkThai & Blognone เพื่อวิเคราะห์ Adjacent Solutions ผ่าน Gemini AI...\n💡 **คำแนะนำ:** คุณสามารถขอไอเดียใหม่ได้ทันทีด้วย `/idea` หรือตรวจสอบสถานะด้วย `/status``
         }).catch(err => console.error('[Flow1 Daily Notification Error]', err));
       }
     }
@@ -511,7 +511,7 @@ async function runDailyFlow2Task() {
         const { rows: tRows } = await pool.query("SELECT value FROM bot_settings WHERE key = 'FLOW2_DAILY_TIME'");
         const flow2TimeStr = tRows[0]?.value || '11:30';
         await channel.send({
-          content: `✍️ **[Daily Trigger] เริ่มต้นสร้างและตรวจทานคอนเทนต์ประจำวัน (Flow 2: Content Publisher) อัตโนมัติ (${flow2TimeStr} น.)**\nระบบกำลังตรวจสอบโซลูชันที่เสร็จสมบูรณ์ และร่างเนื้อหาบทความ/โซเชียลพร้อมปุ่มอนุมัติเผยแพร่...`
+          content: `✍️ **[Daily Trigger] เริ่มต้นสร้างและตรวจทานคอนเทนต์ประจำวัน (Flow 2: Content Publisher) อัตโนมัติ (${flow2TimeStr} น.)**\nระบบกำลังตรวจสอบโซลูชันที่เสร็จสมบูรณ์ และร่างเนื้อหาบทความ/โซเชียลพร้อมปุ่มอนุมัติเผยแพร่...\n💡 **คำแนะนำ:** สั่งสร้างคอนเทนต์ทันทีด้วย `/publish`, ตรวจดูดราฟต์ด้วย `/drafts`, หรือเช็คสถานะด้วย `/status``
         }).catch(err => console.error('[Flow2 Daily Notification Error]', err));
       }
     }
